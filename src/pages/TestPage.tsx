@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { Header } from '../components/Header';
+import { PqSignMessage } from '../components/PqSignMessage';
 import { SendUsdc } from '../components/SendUsdc';
 import { SignAuthEntry } from '../components/SignAuthEntry';
 import { SignMessage } from '../components/SignMessage';
@@ -19,6 +20,9 @@ export const TestPage: FC = () => {
       <div className="grid">
         <Test key="signMessage" title="Sign Message">
           <SignMessage />
+        </Test>
+        <Test key="pqSignMessage" title="Sign Message (Post-Quantum ML-DSA-44, WPN-2717 spike)">
+          <PqSignMessage />
         </Test>
         <Test key="sendUsdc" title="Send USDC">
           <SendUsdc />

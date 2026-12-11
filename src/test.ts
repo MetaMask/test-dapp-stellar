@@ -46,6 +46,15 @@ export const dataTestIds = pathifyObject({
       signMessage: true,
       signedMessage: true,
     },
+    pqSignMessage: {
+      id: true,
+      message: true,
+      signPqMessage: true,
+      error: true,
+      signerAddress: true,
+      signedMessage: true,
+      publicKey: true,
+    },
     signTransaction: {
       id: true,
       xdr: true,
