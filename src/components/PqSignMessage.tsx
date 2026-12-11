@@ -1,4 +1,5 @@
 import { type FC, useCallback, useState } from 'react';
+import { useWalletState } from '../contexts/WalletContext';
 import { usePqSignMessage } from '../hooks/usePqSignMessage';
 import { dataTestIds } from '../test';
 import { Button } from './Button';
@@ -10,6 +11,7 @@ import { Button } from './Button';
  * differs.
  */
 export const PqSignMessage: FC = () => {
+  const { address } = useWalletState();
   const pqSignMessage = usePqSignMessage();
   const [message, setMessage] = useState<string>('Hello, post-quantum!');
   const [result, setResult] = useState<{
@@ -25,11 +27,15 @@ export const PqSignMessage: FC = () => {
    * Handle sign button click.
    */
   const handlePqSignMessage = useCallback(async () => {
+    if (!address) {
+      setError('Wallet not connected');
+      return;
+    }
     setLoading(true);
     setError(null);
     setResult(null);
     try {
-      const response = await pqSignMessage(message);
+      const response = await pqSignMessage(message, { address });
       if (response.error) {
         setError(response.error);
         return;
@@ -38,7 +44,7 @@ export const PqSignMessage: FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [message, pqSignMessage]);
+  }, [address, message, pqSignMessage]);
 
   return (
     <div data-testid={dataTestIds.testPage.pqSignMessage.id}>

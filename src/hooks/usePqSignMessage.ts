@@ -33,19 +33,24 @@ export function usePqSignMessage() {
     return clientRef.current;
   };
 
-  return useCallback(async (message: string): Promise<{ result?: PqSignMessageResult; error?: string }> => {
-    try {
-      const result = (await getClient().invokeMethod({
-        scope: 'stellar:pubnet',
-        request: {
-          method: 'pqSignMessage',
-          params: { message },
-        },
-      })) as PqSignMessageResult;
-      return { result };
-    } catch (e: unknown) {
-      const err = e as { message?: string };
-      return { error: err.message ?? 'Unknown error' };
-    }
-  }, []);
+  return useCallback(
+    async (message: string, opts: { address: string }): Promise<{ result?: PqSignMessageResult; error?: string }> => {
+      try {
+        const result = (await getClient().invokeMethod({
+          scope: 'stellar:pubnet',
+          request: {
+            method: 'pqSignMessage',
+            // Same SEP-43 params as the regular sign-message flow: the opts
+            // address is required by the snap's account-address resolver.
+            params: { message, opts },
+          },
+        })) as PqSignMessageResult;
+        return { result };
+      } catch (e: unknown) {
+        const err = e as { message?: string };
+        return { error: err.message ?? 'Unknown error' };
+      }
+    },
+    [],
+  );
 }
