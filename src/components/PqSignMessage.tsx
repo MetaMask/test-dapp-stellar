@@ -5,17 +5,18 @@ import { Button } from './Button';
 
 /**
  * Experimental WPN-2717 spike control: signs a message with the Stellar snap's
- * post-quantum ML-DSA-44 method (POC branch only).
+ * post-quantum ML-DSA-44 method (POC branch only). Same flow and confirmation
+ * modal as the regular Sign Message control; only the signing primitive
+ * differs.
  */
 export const PqSignMessage: FC = () => {
   const pqSignMessage = usePqSignMessage();
   const [message, setMessage] = useState<string>('Hello, post-quantum!');
   const [result, setResult] = useState<{
-    ok: boolean;
+    signedMessage?: string;
+    signerAddress?: string;
     publicKeyHex?: string;
-    signatureHex?: string;
-    verified?: boolean;
-    error?: string;
+    error?: { message: string };
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -33,7 +34,7 @@ export const PqSignMessage: FC = () => {
         setError(response.error);
         return;
       }
-      setResult(response.result ?? { ok: false, error: 'No result' });
+      setResult(response.result ?? { error: { message: 'No result' } });
     } finally {
       setLoading(false);
     }
@@ -62,8 +63,25 @@ export const PqSignMessage: FC = () => {
       {error && <p style={{ color: '#b71c1c', fontStyle: 'italic' }}>{error}</p>}
       {result && (
         <>
-          <p data-testid={dataTestIds.testPage.pqSignMessage.verified}>Verified: {String(result.verified)}</p>
-          {result.error && <p style={{ color: '#b71c1c', fontStyle: 'italic' }}>{result.error}</p>}
+          {result.error && (
+            <p data-testid={dataTestIds.testPage.pqSignMessage.error} style={{ color: '#b71c1c', fontStyle: 'italic' }}>
+              {result.error.message}
+            </p>
+          )}
+          {result.signerAddress && (
+            <p data-testid={dataTestIds.testPage.pqSignMessage.signerAddress}>Signer: {result.signerAddress}</p>
+          )}
+          {result.signedMessage && (
+            <>
+              <p>ML-DSA-44 Signature (base64):</p>
+              <pre
+                data-testid={dataTestIds.testPage.pqSignMessage.signedMessage}
+                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+              >
+                {result.signedMessage}
+              </pre>
+            </>
+          )}
           {result.publicKeyHex && (
             <>
               <p>ML-DSA-44 Public Key:</p>
@@ -72,17 +90,6 @@ export const PqSignMessage: FC = () => {
                 style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
               >
                 {result.publicKeyHex}
-              </pre>
-            </>
-          )}
-          {result.signatureHex && (
-            <>
-              <p>Signature:</p>
-              <pre
-                data-testid={dataTestIds.testPage.pqSignMessage.signature}
-                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
-              >
-                {result.signatureHex}
               </pre>
             </>
           )}

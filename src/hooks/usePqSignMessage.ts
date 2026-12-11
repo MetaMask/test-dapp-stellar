@@ -13,18 +13,18 @@ type Eip1193Provider = {
 };
 
 export type PqSignMessageResult = {
-  ok: boolean;
+  signedMessage?: string;
+  signerAddress?: string;
   publicKeyHex?: string;
-  signatureHex?: string;
-  verified?: boolean;
-  error?: string;
+  error?: { message: string; code: number; ext?: string[] };
 };
 
 /**
  * Signs a message with the experimental post-quantum ML-DSA-44 method of the
- * MetaMask Stellar snap (WPN-2717 spike, POC branch only). The snap is
- * invoked directly via `wallet_invokeSnap`, which works once the dapp is
- * connected and the snap allows this origin (`endowment:rpc`).
+ * MetaMask Stellar snap (WPN-2717 spike, POC branch only). Uses the same
+ * invocation path as the regular dapp sign-message flow (`wallet_invokeMethod`
+ * on the stellar session scope), so the snap shows the same confirmation
+ * modal; only the signing primitive inside the snap differs.
  *
  * @returns A callback that takes the message and returns the snap result or an
  * error descriptor.
@@ -52,18 +52,10 @@ export function usePqSignMessage() {
       return { error: 'MetaMask provider not found' };
     }
     try {
-      // Standard dapp flow: connect to the snap before invoking it. Idempotent
-      // when the permission is already granted.
-      await provider.request({
-        method: 'wallet_requestSnaps',
-        params: {
-          'npm:@metamask/stellar-wallet-snap': {},
-        },
-      });
       const result = await provider.request({
-        method: 'wallet_invokeSnap',
+        method: 'wallet_invokeMethod',
         params: {
-          snapId: 'npm:@metamask/stellar-wallet-snap',
+          scope: 'stellar:pubnet',
           request: {
             method: 'pqSignMessage',
             params: { message },
