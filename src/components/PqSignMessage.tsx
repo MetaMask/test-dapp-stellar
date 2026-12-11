@@ -82,7 +82,11 @@ export const PqSignMessage: FC = () => {
               <p>ML-DSA-44 Signature (base64):</p>
               <pre
                 data-testid={dataTestIds.testPage.pqSignMessage.signedMessage}
-                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                style={{
+                  overflowWrap: 'anywhere',
+                  whiteSpace: 'pre-wrap',
+                  maxWidth: '100%',
+                }}
               >
                 {result.signedMessage}
               </pre>
@@ -93,7 +97,11 @@ export const PqSignMessage: FC = () => {
               <p>ML-DSA-44 Public Key:</p>
               <pre
                 data-testid={dataTestIds.testPage.pqSignMessage.publicKey}
-                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+                style={{
+                  overflowWrap: 'anywhere',
+                  whiteSpace: 'pre-wrap',
+                  maxWidth: '100%',
+                }}
               >
                 {result.publicKeyHex}
               </pre>
