@@ -52,6 +52,7 @@
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.6.0",
     "@metamask/connect-stellar": "0.3.0",
+    "@metamask/multichain-api-client": "^0.10.1",
     "@reown/appkit": "^1.8.19",
     "@stellar/stellar-sdk": "^17.1.0",
     "@walletconnect/sign-client": "^2.25.0",
