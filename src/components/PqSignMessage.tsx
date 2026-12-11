@@ -1,0 +1,93 @@
+import { type FC, useCallback, useState } from 'react';
+import { usePqSignMessage } from '../hooks/usePqSignMessage';
+import { dataTestIds } from '../test';
+import { Button } from './Button';
+
+/**
+ * Experimental WPN-2717 spike control: signs a message with the Stellar snap's
+ * post-quantum ML-DSA-44 method (POC branch only).
+ */
+export const PqSignMessage: FC = () => {
+  const pqSignMessage = usePqSignMessage();
+  const [message, setMessage] = useState<string>('Hello, post-quantum!');
+  const [result, setResult] = useState<{
+    ok: boolean;
+    publicKeyHex?: string;
+    signatureHex?: string;
+    verified?: boolean;
+    error?: string;
+  } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  /**
+   * Handle sign button click.
+   */
+  const handlePqSignMessage = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    setResult(null);
+    try {
+      const response = await pqSignMessage(message);
+      if (response.error) {
+        setError(response.error);
+        return;
+      }
+      setResult(response.result ?? { ok: false, error: 'No result' });
+    } finally {
+      setLoading(false);
+    }
+  }, [message, pqSignMessage]);
+
+  return (
+    <div data-testid={dataTestIds.testPage.pqSignMessage.id}>
+      <div style={{ marginBottom: '1rem' }}>
+        <label htmlFor="pq-message">Message:</label>
+        <input
+          data-testid={dataTestIds.testPage.pqSignMessage.message}
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          style={{ width: '90%', padding: '0.5rem', marginTop: '0.5rem' }}
+        />
+      </div>
+      <Button
+        data-testid={dataTestIds.testPage.pqSignMessage.signPqMessage}
+        onClick={handlePqSignMessage}
+        disabled={loading}
+        loading={loading}
+      >
+        Sign Message (ML-DSA-44)
+      </Button>
+      {error && <p style={{ color: '#b71c1c', fontStyle: 'italic' }}>{error}</p>}
+      {result && (
+        <>
+          <p data-testid={dataTestIds.testPage.pqSignMessage.verified}>Verified: {String(result.verified)}</p>
+          {result.error && <p style={{ color: '#b71c1c', fontStyle: 'italic' }}>{result.error}</p>}
+          {result.publicKeyHex && (
+            <>
+              <p>ML-DSA-44 Public Key:</p>
+              <pre
+                data-testid={dataTestIds.testPage.pqSignMessage.publicKey}
+                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+              >
+                {result.publicKeyHex}
+              </pre>
+            </>
+          )}
+          {result.signatureHex && (
+            <>
+              <p>Signature:</p>
+              <pre
+                data-testid={dataTestIds.testPage.pqSignMessage.signature}
+                style={{ wordWrap: 'break-word', whiteSpace: 'pre-wrap' }}
+              >
+                {result.signatureHex}
+              </pre>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
